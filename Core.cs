@@ -3,6 +3,7 @@ using HarmonyLib;
 using MelonLoader;
 using SteamShelf;
 using SteamShelf.Items;
+using SteamShelf.Materials;
 using SteamShelf.Placeables;
 using SteamShelf.PlayerTools;
 using SteamShelf.UI;
@@ -18,7 +19,7 @@ using UnityEngine;
 [assembly: MelonInfo(
     typeof(LocalWorkshop.Core),
     "LocalWorkshop",
-    "1.2.3",
+    "1.2.4",
     "MidgetBrony",
     null)]
 
@@ -470,6 +471,13 @@ namespace LocalWorkshop
         {
             try
             {
+                if (Singleton<MaterialsManager>.HasInstance() &&
+                    Singleton<MaterialsManager>.Instance.MaterialDatas?.Any(
+                        material => material != null && material.IsLoadedFromMod) == true)
+                {
+                    return true;
+                }
+
                 List<PlaceableData> mods =
                     Singleton<PlaceableManager>
                         .Instance
@@ -1779,130 +1787,35 @@ namespace LocalWorkshop
         nameof(CatalogueData.GenerateModsPages))]
     internal static class ModsCatalogueFilterPatch
     {
-        static bool Prefix(
+        static void Postfix(
             CatalogueData __instance,
-            ref List<CataloguePageDefinition> __result)
+            List<CataloguePageDefinition> __result)
         {
-            if (!CatalogRegistry.HasCatalogues)
-                return true;
+            if (!CatalogRegistry.HasCatalogues || !__instance.IsModsCatalogue || __result == null)
+                return;
 
-
-            if (!__instance.IsModsCatalogue)
-                return true;
-
-
-            List<PlaceableData> allMods =
-                Singleton<PlaceableManager>
-                    .Instance
-                    .GetLoadedModPlaceables();
-
-
-            List<PlaceableData> filtered =
-                allMods?
-                    .Where(
-                        x =>
-                            x != null &&
-                            !CatalogRegistry.IsCatalogItem(x))
-                    .ToList()
-                ??
-                new List<PlaceableData>();
-
-
-            List<CataloguePageDefinition> pages =
-                new List<CataloguePageDefinition>();
-
-
-            if (filtered.Count == 0 ||
-                __instance.Pages == null ||
-                __instance.Pages.Length == 0)
+            // Keep BOXROOM's page layout and every entry outside our custom catalogues.
+            for (int index = __result.Count - 1; index >= 0; index--)
             {
-                __result =
-                    pages;
+                CataloguePageDefinition page = __result[index];
+                if (page == null || page.Items == null)
+                    continue;
 
-                return false;
+                Item[] items = page.Items.Where(item =>
+                    !(item is PlaceableData placeable && CatalogRegistry.IsCatalogItem(placeable)))
+                    .ToArray();
+
+                if (items.Length == page.Items.Length)
+                    continue;
+
+                if (items.Length == 0)
+                    __result.RemoveAt(index);
+                else
+                    page.FillItems(items);
             }
-
-
-            CataloguePageDefinition template =
-                __instance.Pages[0];
-
-
-            int itemsPerPage =
-                __instance.ModsItemsPerPage;
-
-
-            if (itemsPerPage <= 0)
-            {
-                __result =
-                    pages;
-
-                return false;
-            }
-
-
-            int pageCount =
-                Mathf.CeilToInt(
-                    (float)filtered.Count /
-                    itemsPerPage);
-
-
-            for (int pageIndex = 0;
-                 pageIndex < pageCount;
-                 pageIndex++)
-            {
-                int start =
-                    pageIndex * itemsPerPage;
-
-
-                int count =
-                    Mathf.Min(
-                        itemsPerPage,
-                        filtered.Count - start);
-
-
-                Item[] items =
-                    new Item[count];
-
-
-                for (int i = 0;
-                     i < count;
-                     i++)
-                {
-                    items[i] =
-                        filtered[start + i];
-                }
-
-
-                CataloguePageDefinition page =
-                    ScriptableObject
-                        .CreateInstance<
-                            CataloguePageDefinition>();
-
-
-                page.PageTemplate =
-                    template.PageTemplate;
-
-
-                page.PageName =
-                    template.PageName;
-
-
-                page.FillItems(
-                    items);
-
-
-                pages.Add(
-                    page);
-            }
-
-
-            __result =
-                pages;
-
-
-            return false;
         }
     }
+
 
     [HarmonyPatch(typeof(Menu_Catalogue), "PhysicalPageNumber")]
     internal static class CustomCataloguePageNumberPatch
