@@ -6,8 +6,8 @@
 		<RootNamespace>LocalWorkshop</RootNamespace>
 		<LangVersion>default</LangVersion>
 		<IsPackable>false</IsPackable>
-		<AssemblyVersion>1.2.4.0</AssemblyVersion>
-		<FileVersion>1.2.4.0</FileVersion>
+		<AssemblyVersion>1.2.5.0</AssemblyVersion>
+		<FileVersion>1.2.5.0</FileVersion>
 		<NeutralLanguage>en-US</NeutralLanguage>
 		<AssemblyName>LocalWorkshop</AssemblyName>
 		<LangVersion>latest</LangVersion>
@@ -448,12 +448,13 @@
 
 	<ItemGroup>
 		<Compile Include="Core.cs" />
+    <Compile Include="WorkshopDiagnostics.cs" />
 		<Compile Include="LocalWorkshopApi.cs" />
 		<Compile Include="CatalogueScrolling.cs" />
 		<Content Include="Directory.Build.props" />
 	</ItemGroup>
 	
-	<Target Name="PostBuild" AfterTargets="PostBuildEvent">
+	<Target Name="PostBuild" AfterTargets="PostBuildEvent" Condition="'$(DeployToGame)' == 'true'">
 		<Exec Command="COPY &quot;$(TargetPath)&quot; &quot;$(GamePath)/Mods&quot;" />
 	</Target>
 </Project>

@@ -46,7 +46,7 @@ namespace LocalWorkshop
             }
             if (registration.Categories.Count == 0) throw new ArgumentException("At least one non-empty category is required.", nameof(categories));
             Registrations[id] = registration;
-            MelonLogger.Msg($"[LocalWorkshop API] Registered catalogue provider '{registration.DisplayName}'.");
+            WorkshopDiagnostics.Detail($"[LocalWorkshop API] Registered catalogue provider '{registration.DisplayName}'.");
         }
 
         public static bool IsCustomCatalogue(CatalogueData data) =>
@@ -83,7 +83,7 @@ namespace LocalWorkshop
                 }
                 if (catalog.Categories.Count == 0) continue;
                 CatalogRegistry.Catalogs.Add(catalog);
-                MelonLogger.Msg($"[LocalWorkshop API] Applied '{registration.DisplayName}' with {catalog.Categories.Sum(x => x.Items.Count)} item(s).");
+                WorkshopDiagnostics.Detail($"[LocalWorkshop API] Applied '{registration.DisplayName}' with {catalog.Categories.Sum(x => x.Items.Count)} item(s).");
             }
         }
     }

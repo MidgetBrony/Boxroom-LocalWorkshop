@@ -1,4 +1,4 @@
-﻿using Catalogue;
+using Catalogue;
 using HarmonyLib;
 using MelonLoader;
 using SteamShelf;
@@ -19,7 +19,7 @@ using UnityEngine;
 [assembly: MelonInfo(
     typeof(LocalWorkshop.Core),
     "LocalWorkshop",
-    "1.2.4",
+    "1.2.5",
     "MidgetBrony",
     null)]
 
@@ -35,7 +35,8 @@ namespace LocalWorkshop
     {
         public override void OnInitializeMelon()
         {
-            LoggerInstance.Msg(
+            WorkshopDiagnostics.Initialize();
+            WorkshopDiagnostics.Detail(
                 "Initialized Local Workshop + Custom Catalogues.");
         }
     }
@@ -442,7 +443,7 @@ namespace LocalWorkshop
                 data;
 
 
-            MelonLogger.Msg(
+            WorkshopDiagnostics.Detail(
                 $"[Catalog] Built '{catalog.Manifest.DisplayName}' " +
                 $"with {pages.Count} page(s).");
         }
@@ -634,7 +635,7 @@ namespace LocalWorkshop
             }
 
 
-            MelonLogger.Msg(
+            WorkshopDiagnostics.Detail(
                 $"[LocalWorkshop] Mods root: " +
                 $"{modsFolder}");
 
@@ -664,14 +665,14 @@ namespace LocalWorkshop
                     "Catalogs");
 
 
-            MelonLogger.Msg(
+            WorkshopDiagnostics.Detail(
                 $"[Catalog] Looking for catalogues at: " +
                 $"{catalogsFolder}");
 
 
             if (!Directory.Exists(catalogsFolder))
             {
-                MelonLogger.Msg(
+                WorkshopDiagnostics.Detail(
                     "[Catalog] Catalogs folder does not " +
                     "exist. Creating it.");
 
@@ -689,7 +690,7 @@ namespace LocalWorkshop
             LocalWorkshopApi.ApplyRegisteredCatalogues();
 
 
-            MelonLogger.Msg(
+            WorkshopDiagnostics.Detail(
                 $"[LocalWorkshop] Total custom catalogues: " +
                 $"{CatalogRegistry.Catalogs.Count}");
 
@@ -713,7 +714,7 @@ namespace LocalWorkshop
                     modsFolder);
 
 
-            MelonLogger.Msg(
+            WorkshopDiagnostics.Detail(
                 $"[LocalWorkshop] Found {folders.Length} " +
                 $"folder(s) under Mods.");
 
@@ -732,7 +733,7 @@ namespace LocalWorkshop
                     "Catalogs",
                     StringComparison.OrdinalIgnoreCase))
                 {
-                    MelonLogger.Msg(
+                    WorkshopDiagnostics.Detail(
                         "[LocalWorkshop] Skipping Catalogs " +
                         "during loose mod scan.");
 
@@ -766,7 +767,7 @@ namespace LocalWorkshop
                     data);
 
 
-                MelonLogger.Msg(
+                WorkshopDiagnostics.Detail(
                     $"[LocalWorkshop] Loaded loose mod: " +
                     $"{data.DisplayName}");
             }
@@ -783,7 +784,7 @@ namespace LocalWorkshop
             Dictionary<PlaceableData, string> modelPaths,
             Dictionary<PlaceableData, string> spritePaths)
         {
-            MelonLogger.Msg(
+            WorkshopDiagnostics.Detail(
                 $"[Catalog] Scanning root: " +
                 $"{catalogsRoot}");
 
@@ -806,7 +807,7 @@ namespace LocalWorkshop
                     .ToArray();
 
 
-            MelonLogger.Msg(
+            WorkshopDiagnostics.Detail(
                 $"[Catalog] Found {catalogFolders.Length} " +
                 $"candidate catalogue folder(s).");
 
@@ -819,7 +820,7 @@ namespace LocalWorkshop
                         catalogFolder);
 
 
-                MelonLogger.Msg(
+                WorkshopDiagnostics.Detail(
                     $"[Catalog] Checking catalogue folder: " +
                     $"{catalogFolderName}");
 
@@ -841,7 +842,7 @@ namespace LocalWorkshop
                 }
 
 
-                MelonLogger.Msg(
+                WorkshopDiagnostics.Detail(
                     $"[Catalog] Found metadata: " +
                     $"{catalogManifestPath}");
 
@@ -904,7 +905,7 @@ namespace LocalWorkshop
                     }
 
 
-                    MelonLogger.Msg(
+                    WorkshopDiagnostics.Detail(
                         $"[Catalog] Loading catalogue: " +
                         $"{manifest.DisplayName} " +
                         $"[{manifest.ID}]");
@@ -931,7 +932,7 @@ namespace LocalWorkshop
                             manifest.Cover);
 
 
-                    MelonLogger.Msg(
+                    WorkshopDiagnostics.Detail(
                         $"[Catalog] Cover path: " +
                         $"{coverPath}");
 
@@ -964,7 +965,7 @@ namespace LocalWorkshop
                                 catalog.OwnsCoverTexture = true;
 
 
-                                MelonLogger.Msg(
+                                WorkshopDiagnostics.Detail(
                                     $"[Catalog] Loaded cover " +
                                     $"({texture.width}x" +
                                     $"{texture.height}).");
@@ -1010,7 +1011,7 @@ namespace LocalWorkshop
                             .ToArray();
 
 
-                    MelonLogger.Msg(
+                    WorkshopDiagnostics.Detail(
                         $"[Catalog] " +
                         $"'{manifest.DisplayName}' has " +
                         $"{categoryFolders.Length} " +
@@ -1030,7 +1031,7 @@ namespace LocalWorkshop
                                 rawCategoryName);
 
 
-                        MelonLogger.Msg(
+                        WorkshopDiagnostics.Detail(
                             $"[Catalog] Category: " +
                             $"{rawCategoryName} -> " +
                             $"{displayCategoryName}");
@@ -1060,7 +1061,7 @@ namespace LocalWorkshop
                                 .ToArray();
 
 
-                        MelonLogger.Msg(
+                        WorkshopDiagnostics.Detail(
                             $"[Catalog] Category " +
                             $"'{displayCategoryName}' contains " +
                             $"{itemFolders.Length} " +
@@ -1152,7 +1153,7 @@ namespace LocalWorkshop
                                 data);
 
 
-                            MelonLogger.Msg(
+                            WorkshopDiagnostics.Detail(
                                 $"[Catalog] Loaded item: " +
                                 $"{manifest.DisplayName} / " +
                                 $"{displayCategoryName} / " +
@@ -1167,7 +1168,7 @@ namespace LocalWorkshop
                                 category);
 
 
-                            MelonLogger.Msg(
+                            WorkshopDiagnostics.Detail(
                                 $"[Catalog] Added category " +
                                 $"'{displayCategoryName}' with " +
                                 $"{category.Items.Count} item(s).");
@@ -1199,7 +1200,7 @@ namespace LocalWorkshop
                                     x => x.Items.Count);
 
 
-                        MelonLogger.Msg(
+                        WorkshopDiagnostics.Detail(
                             $"[Catalog] SUCCESS: Loaded " +
                             $"catalogue " +
                             $"'{manifest.DisplayName}' with " +
@@ -1573,7 +1574,7 @@ namespace LocalWorkshop
                 return;
 
 
-            MelonLogger.Msg(
+            WorkshopDiagnostics.Detail(
                 $"[Catalog] Selector received " +
                 $"{catalogues.Count} existing catalogue(s).");
 
@@ -1616,7 +1617,7 @@ namespace LocalWorkshop
 
                 if (removed > 0)
                 {
-                    MelonLogger.Msg(
+                    WorkshopDiagnostics.Detail(
                         "[Catalog] Removed generic Mods book " +
                         "because no non-catalog mods exist.");
                 }
@@ -1653,7 +1654,7 @@ namespace LocalWorkshop
                     custom);
 
 
-                MelonLogger.Msg(
+                WorkshopDiagnostics.Detail(
                     $"[Catalog] Inserted runtime catalogue " +
                     $"'{custom.name}' at selector index " +
                     $"{modsIndex}.");
@@ -1672,7 +1673,7 @@ namespace LocalWorkshop
                 catalogues.Count);
 
 
-            MelonLogger.Msg(
+            WorkshopDiagnostics.Detail(
                 $"[Catalog] Selector now contains " +
                 $"{catalogues.Count} catalogue(s).");
         }
@@ -1714,7 +1715,7 @@ namespace LocalWorkshop
             }
 
 
-            MelonLogger.Msg(
+            WorkshopDiagnostics.Detail(
                 $"[Catalog] Physical book capacity: " +
                 $"{books.Length}; required: {requiredCount}.");
 
@@ -1756,7 +1757,7 @@ namespace LocalWorkshop
                     clone);
 
 
-                MelonLogger.Msg(
+                WorkshopDiagnostics.Detail(
                     $"[Catalog] Created physical catalogue " +
                     $"book slot #{expanded.Count}.");
             }
